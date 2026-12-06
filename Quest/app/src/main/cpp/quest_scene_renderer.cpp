@@ -1157,8 +1157,6 @@ void SceneRenderer::render(
 	int width,
 	int height,
 	const std::vector<EnginePart>& parts,
-	const ControllerMarker* controllers,
-	const ControllerMarker* hands,
 	const EngineStatus& status
 )
 {
@@ -1198,37 +1196,6 @@ void SceneRenderer::render(
 	}
 	glDepthMask(GL_TRUE);
 	glDisable(GL_BLEND);
-
-	for (size_t i = 0; i < 2; ++i) {
-		if (!controllers[i].active) {
-			continue;
-		}
-		EnginePart marker;
-		marker.model = {
-			controllers[i].scale.x, 0.0f, 0.0f, 0.0f,
-			0.0f, controllers[i].scale.y, 0.0f, 0.0f,
-			0.0f, 0.0f, controllers[i].scale.z, 0.0f,
-			controllers[i].position.x, controllers[i].position.y, controllers[i].position.z, 1.0f,
-		};
-		marker.color = i == 0 ? std::array<float, 3>{0.15f, 0.8f, 0.95f} :
-							 std::array<float, 3>{0.98f, 0.4f, 0.18f};
-		drawPart(viewProjection, marker, m_meshes[1]);
-	}
-	for (size_t i = 0; i < 2; ++i) {
-		if (!hands[i].active) {
-			continue;
-		}
-		EnginePart marker;
-		marker.model = {
-			hands[i].scale.x, 0.0f, 0.0f, 0.0f,
-			0.0f, hands[i].scale.y, 0.0f, 0.0f,
-			0.0f, 0.0f, hands[i].scale.z, 0.0f,
-			hands[i].position.x, hands[i].position.y, hands[i].position.z, 1.0f,
-		};
-		marker.color = i == 0 ? std::array<float, 3>{0.35f, 0.75f, 1.0f} :
-							 std::array<float, 3>{1.0f, 0.65f, 0.3f};
-		drawPart(viewProjection, marker, m_meshes[1]);
-	}
 
 	drawEngineOverlay(status);
 	glBindVertexArray(0);

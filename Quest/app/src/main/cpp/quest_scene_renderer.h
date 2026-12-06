@@ -36,8 +36,6 @@ public:
 		int width,
 		int height,
 		const std::vector<EnginePart>& parts,
-		const ControllerMarker* controllers,
-		const ControllerMarker* hands,
 		const EngineStatus& status
 	);
 

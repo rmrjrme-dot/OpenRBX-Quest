@@ -1253,8 +1253,6 @@ bool renderFrame(QuestApp& app)
 				eye.subImage.imageRect.extent.width,
 				eye.subImage.imageRect.extent.height,
 				worldParts,
-				app.controllerMarkers.data(),
-				app.handMarkers.data(),
 				engineStatus
 			);
 			glBindFramebuffer(GL_FRAMEBUFFER, 0);

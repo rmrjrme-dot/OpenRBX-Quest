@@ -37,10 +37,9 @@ actual jumping state transition and looped footsteps while moving. A head-locked
 bar displays the local Humanoid's current health. A paired USB or Bluetooth
 gamepad uses the left stick or D-pad to move, the right stick to turn the
 camera, and A to jump. X/R1 and B/L1, or the right and left triggers, send
-primary and secondary engine GUI input. Quest Touch controllers are rendered as
-blocks; when the runtime supports `XR_EXT_hand_tracking`, tracked palms or
-wrists are rendered as blocks. Android logs report hand-tracking support and
-when joint data becomes valid.
+primary and secondary engine GUI input. Hand and controller tracking remain
+enabled, but their block markers are currently hidden. Android logs report
+hand-tracking support and when joint data becomes valid.
 
 The renderer reads `SpecialMesh` type and scale from engine instances and
 renders the rig's built-in Head mesh and imported face decal. The bundled
