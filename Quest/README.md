@@ -41,8 +41,9 @@ primary and secondary engine GUI input. Hand and controller tracking remain
 enabled, but their block markers are currently hidden. Android logs report
 hand-tracking support and when joint data becomes valid.
 
-The renderer reads `SpecialMesh` type and scale from engine instances and
-renders the rig's built-in Head mesh and imported face decal. The bundled
+The renderer reads `SpecialMesh` type and scale from engine instances. For the
+avatar head, it skips the special mesh and renders the base part as a block
+with the imported face decal. The bundled
 `humanoidAnimate` script runs in the engine's `ScriptContext`, drives the rig's
 Motor joints for walking and jumping, and the renderer displays the resulting
 engine part transforms.

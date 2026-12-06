@@ -52,7 +52,7 @@ private:
 
 	GLuint m_program = 0;
 	GLuint m_skyboxProgram = 0;
-	std::array<Mesh, 5> m_meshes;
+	std::array<Mesh, 4> m_meshes;
 	GLint m_viewProjectionLocation = -1;
 	GLint m_modelLocation = -1;
 	GLint m_colorLocation = -1;

@@ -378,16 +378,15 @@ std::vector<EnginePart> QuestEngine::snapshotParts() const
 		}
 		if (RBX::SpecialShape* specialShape = part->findFirstChildOfType<RBX::SpecialShape>()) {
 			snapshot.specialMeshType = static_cast<SpecialMeshType>(specialShape->getMeshType());
-			const G3D::Vector3 meshScale = specialShape->getScale();
-			const float meshScaleValues[] = {meshScale.x, meshScale.y, meshScale.z};
-			const float headNarrowing =
-				snapshot.specialMeshType == SpecialMeshType::Head && size.x > 0.0f && size.y > 0.0f
-					? std::min(1.0f, 0.85f * size.y / size.x)
-					: 1.0f;
-			for (int column = 0; column < 3; ++column) {
-				for (int row = 0; row < 3; ++row) {
-					const float narrowing = column == 0 ? headNarrowing : 1.0f;
-					snapshot.model[column * 4 + row] *= meshScaleValues[column] * narrowing;
+			if (snapshot.specialMeshType == SpecialMeshType::Head) {
+				snapshot.specialMeshType = SpecialMeshType::None;
+			} else {
+				const G3D::Vector3 meshScale = specialShape->getScale();
+				const float meshScaleValues[] = {meshScale.x, meshScale.y, meshScale.z};
+				for (int column = 0; column < 3; ++column) {
+					for (int row = 0; row < 3; ++row) {
+						snapshot.model[column * 4 + row] *= meshScaleValues[column];
+					}
 				}
 			}
 		}

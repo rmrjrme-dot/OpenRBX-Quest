@@ -459,80 +459,6 @@ std::vector<Vertex> makeSphereVertices()
 	return vertices;
 }
 
-std::vector<Vertex> makeHeadVertices()
-{
-	struct Ring
-	{
-		float y;
-		float radius;
-		float normalY;
-		float normalRadius;
-	};
-	constexpr int capStacks = 6;
-	constexpr int sideStacks = 4;
-	constexpr int slices = 32;
-	std::vector<Ring> rings;
-	rings.reserve(capStacks * 2 + sideStacks + 1);
-	rings.push_back({-0.5f, 0.0f, -1.0f, 0.0f});
-	for (int stack = 1; stack <= capStacks; ++stack) {
-		const float angle = -pi * 0.5f + static_cast<float>(stack) / capStacks * pi * 0.5f;
-		const float normalRadius = 0.25f * std::cos(angle);
-		const float normalY = 0.5f * std::sin(angle);
-		const float normalLength = std::hypot(normalRadius, normalY);
-		rings.push_back({
-			-0.25f + 0.25f * std::sin(angle),
-			0.5f * std::cos(angle),
-			normalY / normalLength,
-			normalRadius / normalLength,
-		});
-	}
-	for (int stack = 1; stack <= sideStacks; ++stack) {
-		rings.push_back({
-			-0.25f + 0.5f * static_cast<float>(stack) / sideStacks,
-			0.5f,
-			0.0f,
-			1.0f,
-		});
-	}
-	for (int stack = 1; stack <= capStacks; ++stack) {
-		const float angle = static_cast<float>(stack) / capStacks * pi * 0.5f;
-		const float normalRadius = 0.25f * std::cos(angle);
-		const float normalY = 0.5f * std::sin(angle);
-		const float normalLength = std::hypot(normalRadius, normalY);
-		rings.push_back({
-			0.25f + 0.25f * std::sin(angle),
-			0.5f * std::cos(angle),
-			normalY / normalLength,
-			normalRadius / normalLength,
-		});
-	}
-
-	std::vector<Vertex> vertices;
-	vertices.reserve((rings.size() - 1) * slices * 6);
-	for (size_t stack = 0; stack + 1 < rings.size(); ++stack) {
-		for (int slice = 0; slice < slices; ++slice) {
-			const float left = static_cast<float>(slice) / slices * 2.0f * pi;
-			const float right = static_cast<float>(slice + 1) / slices * 2.0f * pi;
-			const auto makeVertex = [](const Ring& ring, float angle) {
-				const float cosine = std::cos(angle);
-				const float sine = std::sin(angle);
-				return Vertex{
-					{ring.radius * cosine, ring.y, ring.radius * sine},
-					0.9f,
-					{ring.normalRadius * cosine, ring.normalY, ring.normalRadius * sine},
-					{0.0f, 0.0f},
-				};
-			};
-			const Vertex topLeft = makeVertex(rings[stack + 1], left);
-			const Vertex bottomLeft = makeVertex(rings[stack], left);
-			const Vertex bottomRight = makeVertex(rings[stack], right);
-			const Vertex topRight = makeVertex(rings[stack + 1], right);
-			vertices.insert(vertices.end(), {topLeft, bottomLeft, bottomRight, topLeft, bottomRight, topRight});
-		}
-	}
-	return vertices;
-}
-
 std::vector<Vertex> makeCylinderVertices()
 {
 	constexpr int slices = 32;
@@ -641,8 +567,6 @@ std::string uppercaseAscii(std::string value)
 size_t partMeshIndex(const EnginePart& part)
 {
 	switch (part.specialMeshType) {
-	case SpecialMeshType::Head:
-		return 3;
 	case SpecialMeshType::Sphere:
 		return 0;
 	case SpecialMeshType::Cylinder:
@@ -781,16 +705,10 @@ bool SceneRenderer::initialize(AAssetManager* assetManager)
 			m_meshes[2].vertexCount
 		) ||
 		!createMesh(
-			makeHeadVertices(),
+			makeFaceDecalVertices(),
 			m_meshes[3].vertexArray,
 			m_meshes[3].vertexBuffer,
 			m_meshes[3].vertexCount
-		) ||
-		!createMesh(
-			makeFaceDecalVertices(),
-			m_meshes[4].vertexArray,
-			m_meshes[4].vertexBuffer,
-			m_meshes[4].vertexCount
 		)) {
 		__android_log_print(ANDROID_LOG_ERROR, logTag, "Could not create GLES part meshes");
 		shutdown();
@@ -1129,8 +1047,8 @@ void SceneRenderer::drawFaceDecal(const float* viewProjection, const EnginePart&
 	glUniform1i(m_faceEnabledLocation, 1);
 	glActiveTexture(GL_TEXTURE1);
 	glBindTexture(GL_TEXTURE_2D, m_faceTexture);
-	glBindVertexArray(m_meshes[4].vertexArray);
-	glDrawArrays(GL_TRIANGLES, 0, m_meshes[4].vertexCount);
+	glBindVertexArray(m_meshes[3].vertexArray);
+	glDrawArrays(GL_TRIANGLES, 0, m_meshes[3].vertexCount);
 	glActiveTexture(GL_TEXTURE0);
 }
 
