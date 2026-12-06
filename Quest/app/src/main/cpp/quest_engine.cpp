@@ -382,7 +382,7 @@ std::vector<EnginePart> QuestEngine::snapshotParts() const
 			const float meshScaleValues[] = {meshScale.x, meshScale.y, meshScale.z};
 			const float headNarrowing =
 				snapshot.specialMeshType == SpecialMeshType::Head && size.x > 0.0f && size.y > 0.0f
-					? std::min(1.0f, 1.1f * size.y / size.x)
+					? std::min(1.0f, size.y / size.x)
 					: 1.0f;
 			for (int column = 0; column < 3; ++column) {
 				for (int row = 0; row < 3; ++row) {
