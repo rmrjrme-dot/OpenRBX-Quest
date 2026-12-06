@@ -56,6 +56,7 @@ function(openrbx_compile_defaults NAME)
 endfunction()
 
 option(OPENRBX_WERROR "Treat warnings as errors" OFF)
+option(OPENRBX_BUILD_QUEST_ENGINE "Build the OpenRBX runtime for the Quest Android target" OFF)
 
 add_cxx_warning(parentheses)
 
@@ -74,7 +75,7 @@ set(OPENRBX_RUNTIME_FILES
   Client/win/ReflectionMetadata.xml
   Client/win/copyrights.txt
 )
-if (NOT WIN32)
+if (NOT WIN32 AND NOT OPENRBX_BUILD_QUEST_ENGINE)
   set(THREADS_PREFER_PTHREAD_FLAG ON)
   find_package(Threads REQUIRED)
   find_package(OpenGL REQUIRED COMPONENTS OpenGL EGL)
@@ -89,32 +90,36 @@ foreach(file ${OPENRBX_RUNTIME_FILES})
   )
   list(APPEND OPENRBX_RUNTIME_OUTPUTS "${PROJECT_BINARY_DIR}/${name}")
 endforeach()
-add_custom_target(runtime_files DEPENDS ${OPENRBX_RUNTIME_OUTPUTS})
+if (NOT OPENRBX_BUILD_QUEST_ENGINE)
+  add_custom_target(runtime_files DEPENDS ${OPENRBX_RUNTIME_OUTPUTS})
+endif()
 
-add_subdirectory(3rdparty)
+if (NOT OPENRBX_BUILD_QUEST_ENGINE)
+  add_subdirectory(3rdparty)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Core5Compat)
+  find_package(Qt6 REQUIRED COMPONENTS Widgets Core5Compat)
 
-file(GLOB OPENRBX_SCINTILLA_SOURCES
-  "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/src/*.cxx"
-  "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/qt/ScintillaEditBase/*.cpp"
-  "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/qt/ScintillaEditBase/*.h"
-  "${PROJECT_SOURCE_DIR}/3rdparty/lexilla/src/Lexilla.cxx"
-  "${PROJECT_SOURCE_DIR}/3rdparty/lexilla/lexlib/*.cxx"
-  "${PROJECT_SOURCE_DIR}/3rdparty/lexilla/lexers/*.cxx"
-)
-add_library(scintilla STATIC ${OPENRBX_SCINTILLA_SOURCES})
-set_target_properties(scintilla PROPERTIES AUTOMOC ON CXX_STANDARD 17)
-target_compile_definitions(scintilla PRIVATE SCINTILLA_QT=1 SCI_LEXER=1 LEXILLA_NO_EXPORT=1 _CRT_SECURE_NO_DEPRECATE=1)
-target_compile_definitions(scintilla PUBLIC EXPORT_IMPORT_API=)
-target_include_directories(scintilla PUBLIC
-  "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/include"
-  "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/src"
-  "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/qt/ScintillaEditBase"
-  "${PROJECT_SOURCE_DIR}/3rdparty/lexilla/include"
-)
-target_include_directories(scintilla PRIVATE "${PROJECT_SOURCE_DIR}/3rdparty/lexilla/lexlib")
-target_link_libraries(scintilla PUBLIC Qt6::Widgets Qt6::Core5Compat)
+  file(GLOB OPENRBX_SCINTILLA_SOURCES
+    "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/src/*.cxx"
+    "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/qt/ScintillaEditBase/*.cpp"
+    "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/qt/ScintillaEditBase/*.h"
+    "${PROJECT_SOURCE_DIR}/3rdparty/lexilla/src/Lexilla.cxx"
+    "${PROJECT_SOURCE_DIR}/3rdparty/lexilla/lexlib/*.cxx"
+    "${PROJECT_SOURCE_DIR}/3rdparty/lexilla/lexers/*.cxx"
+  )
+  add_library(scintilla STATIC ${OPENRBX_SCINTILLA_SOURCES})
+  set_target_properties(scintilla PROPERTIES AUTOMOC ON CXX_STANDARD 17)
+  target_compile_definitions(scintilla PRIVATE SCINTILLA_QT=1 SCI_LEXER=1 LEXILLA_NO_EXPORT=1 _CRT_SECURE_NO_DEPRECATE=1)
+  target_compile_definitions(scintilla PUBLIC EXPORT_IMPORT_API=)
+  target_include_directories(scintilla PUBLIC
+    "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/include"
+    "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/src"
+    "${PROJECT_SOURCE_DIR}/3rdparty/scintilla/qt/ScintillaEditBase"
+    "${PROJECT_SOURCE_DIR}/3rdparty/lexilla/include"
+  )
+  target_include_directories(scintilla PRIVATE "${PROJECT_SOURCE_DIR}/3rdparty/lexilla/lexlib")
+  target_link_libraries(scintilla PUBLIC Qt6::Widgets Qt6::Core5Compat)
+endif()
 
 set(OPENRBX_APP_SOURCES
   Client/App/security/SecurityContext.cpp
@@ -458,6 +463,10 @@ set(OPENRBX_APPDRAW_SOURCES
   Client/Rendering/AppDraw/Textures.cpp
 )
 
+if (OPENRBX_BUILD_QUEST_ENGINE)
+  list(REMOVE_ITEM OPENRBX_APPDRAW_SOURCES Client/Rendering/AppDraw/AdornG3D.cpp)
+endif()
+
 set(OPENRBX_ENGINE_INCLUDE_DIRS
   "${PROJECT_SOURCE_DIR}/Client/App/include"
   "${PROJECT_SOURCE_DIR}/Client/Network/include"
@@ -474,6 +483,15 @@ set(OPENRBX_3RDPARTY_INCLUDE_DIRS
   "${OPENRBX_LUA_INCLUDE_DIR}"
   ${OPENRBX_G3D_EXTRA_INCLUDE_DIRS}
 )
+if (OPENRBX_BUILD_QUEST_ENGINE)
+  list(APPEND OPENRBX_3RDPARTY_INCLUDE_DIRS
+    "${OPENRBX_3RDPARTY}/curl/include"
+    "${OPENRBX_QUEST_OPENSSL_INCLUDE_DIR}"
+    "${OPENRBX_3RDPARTY}/openal-soft/include"
+    "${OPENRBX_3RDPARTY}/libopenmpt"
+    "${OPENRBX_3RDPARTY}/dr_libs"
+  )
+endif()
 if (NOT WIN32)
   list(APPEND OPENRBX_3RDPARTY_INCLUDE_DIRS "${OPENRBX_3RDPARTY}/glu/include")
 endif()
@@ -553,9 +571,13 @@ add_engine_library(app
   SOURCES ${OPENRBX_APP_SOURCES}
 )
 
-if (TARGET app)
+if (TARGET app AND NOT OPENRBX_BUILD_QUEST_ENGINE)
   target_include_directories(app PRIVATE "${OPENRBX_3RDPARTY}/dr_libs")
   target_link_libraries(app PRIVATE OpenAL::OpenAL openmpt stb_vorbis CURL::libcurl)
+endif()
+if (TARGET app AND OPENRBX_BUILD_QUEST_ENGINE)
+  target_include_directories(app PRIVATE "${OPENRBX_3RDPARTY}/stb")
+  target_sources(app PRIVATE Client/Rendering/RenderLib/Profiler.cpp)
 endif()
 
 add_engine_library(network
@@ -583,6 +605,121 @@ add_engine_library(appdraw
   DEFINITIONS _RELEASE
   SOURCES ${OPENRBX_APPDRAW_SOURCES}
 )
+
+if (OPENRBX_BUILD_QUEST_ENGINE)
+  foreach(target app network lua appdraw)
+    if (TARGET ${target})
+      target_compile_definitions(${target} PRIVATE G3D_DEBUG_NOGUI OPENRBX_BUILD_QUEST_ENGINE)
+    endif()
+  endforeach()
+
+  set(LIBTYPE STATIC)
+  foreach(option ALSOFT_UTILS ALSOFT_EXAMPLES ALSOFT_INSTALL ALSOFT_INSTALL_CONFIG
+                 ALSOFT_INSTALL_HRTF_DATA ALSOFT_INSTALL_AMBDEC_PRESETS
+                 ALSOFT_INSTALL_EXAMPLES ALSOFT_INSTALL_UTILS ALSOFT_UPDATE_BUILD_VERSION)
+    set(${option} OFF CACHE BOOL "" FORCE)
+  endforeach()
+  set(ALSOFT_ENABLE_MODULES OFF CACHE BOOL "" FORCE)
+  set(ALSOFT_BACKEND_OBOE OFF CACHE BOOL "" FORCE)
+  set(ALSOFT_BACKEND_OPENSL ON CACHE BOOL "" FORCE)
+  add_subdirectory("${OPENRBX_3RDPARTY}/openal-soft" "${CMAKE_CURRENT_BINARY_DIR}/quest-openal" EXCLUDE_FROM_ALL)
+
+  set(BUILD_CURL_EXE OFF CACHE BOOL "" FORCE)
+  set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+  set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+  set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+  set(BUILD_STATIC_LIBS ON CACHE BOOL "" FORCE)
+  set(CURL_DISABLE_INSTALL ON CACHE BOOL "" FORCE)
+  set(CURL_USE_OPENSSL ON CACHE BOOL "" FORCE)
+  set(CURL_USE_LIBPSL OFF CACHE BOOL "" FORCE)
+  set(CURL_USE_LIBSSH2 OFF CACHE BOOL "" FORCE)
+  set(CURL_USE_LIBSSH OFF CACHE BOOL "" FORCE)
+  set(CURL_USE_GSSAPI OFF CACHE BOOL "" FORCE)
+  get_filename_component(OPENRBX_QUEST_OPENSSL_ROOT_DIR "${OPENRBX_QUEST_OPENSSL_INCLUDE_DIR}" DIRECTORY)
+  set(OPENSSL_ROOT_DIR "${OPENRBX_QUEST_OPENSSL_ROOT_DIR}" CACHE PATH "" FORCE)
+  set(OPENSSL_INCLUDE_DIR "${OPENRBX_QUEST_OPENSSL_INCLUDE_DIR}" CACHE PATH "" FORCE)
+  set(OPENSSL_CRYPTO_LIBRARY "${OPENRBX_QUEST_OPENSSL_CRYPTO_LIBRARY}" CACHE FILEPATH "" FORCE)
+  set(OPENSSL_SSL_LIBRARY "${OPENRBX_QUEST_OPENSSL_ROOT_DIR}/lib/libssl.a" CACHE FILEPATH "" FORCE)
+  set(OPENSSL_USE_STATIC_LIBS TRUE)
+  set(OPENRBX_QUEST_CURL_PERL_FOUND "${Perl_FOUND}")
+  set(Perl_FOUND FALSE)
+  set(CMAKE_DISABLE_FIND_PACKAGE_Perl TRUE)
+  add_subdirectory("${OPENRBX_3RDPARTY}/curl" "${CMAKE_CURRENT_BINARY_DIR}/quest-curl" EXCLUDE_FROM_ALL)
+  unset(CMAKE_DISABLE_FIND_PACKAGE_Perl)
+  set(Perl_FOUND "${OPENRBX_QUEST_CURL_PERL_FOUND}")
+
+  set(OPENRBX_QUEST_LIBOPENMPT_DIR "${OPENRBX_3RDPARTY}/libopenmpt")
+  file(GLOB OPENRBX_QUEST_LIBOPENMPT_SOURCES
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/src/openmpt/all/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/src/openmpt/base/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/src/openmpt/logging/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/src/openmpt/random/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/src/openmpt/fileformat_base/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/src/openmpt/soundbase/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/src/openmpt/soundfile_data/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/common/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/soundlib/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/soundlib/plugins/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/soundlib/plugins/dmo/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/sounddsp/*.cpp"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/libopenmpt/*.cpp"
+  )
+  add_library(openrbx_quest_openmpt STATIC ${OPENRBX_QUEST_LIBOPENMPT_SOURCES})
+  target_include_directories(openrbx_quest_openmpt PRIVATE
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/src"
+    "${OPENRBX_QUEST_LIBOPENMPT_DIR}/common"
+  )
+  target_include_directories(openrbx_quest_openmpt PUBLIC "${OPENRBX_QUEST_LIBOPENMPT_DIR}")
+  target_compile_definitions(openrbx_quest_openmpt PRIVATE LIBOPENMPT_BUILD)
+  set_target_properties(openrbx_quest_openmpt PROPERTIES CXX_STANDARD 20)
+  add_library(openrbx_quest_stb_vorbis STATIC "${OPENRBX_3RDPARTY}/stb/stb_vorbis.c")
+  target_include_directories(openrbx_quest_stb_vorbis PUBLIC "${OPENRBX_3RDPARTY}/stb")
+  target_compile_definitions(openrbx_quest_stb_vorbis PUBLIC STB_VORBIS_NO_STDIO STB_VORBIS_NO_PUSHDATA_API)
+
+  set(OPENRBX_QUEST_G3D_DIR "${PROJECT_SOURCE_DIR}/Client/Rendering/g3d")
+  file(GLOB OPENRBX_QUEST_G3D_SOURCES
+    "${OPENRBX_QUEST_G3D_DIR}/g3dcpp/*.cpp"
+    "${OPENRBX_QUEST_G3D_DIR}/IJG/*.c"
+    "${OPENRBX_QUEST_G3D_DIR}/png/*.c"
+    "${OPENRBX_QUEST_G3D_DIR}/zlib/*.c"
+  )
+  add_library(openrbx_quest_graphics3d STATIC ${OPENRBX_QUEST_G3D_SOURCES})
+  target_sources(openrbx_quest_graphics3d PRIVATE
+    "${OPENRBX_QUEST_G3D_DIR}/glg3dcpp/LightingParameters.cpp"
+  )
+  target_include_directories(openrbx_quest_graphics3d
+    PUBLIC "${OPENRBX_QUEST_G3D_DIR}/include"
+    PRIVATE
+      "${OPENRBX_QUEST_G3D_DIR}/IJG"
+      "${OPENRBX_QUEST_G3D_DIR}/png"
+      "${OPENRBX_QUEST_G3D_DIR}/zlib"
+      "${OPENRBX_3RDPARTY}/glu/include"
+  )
+  target_compile_definitions(openrbx_quest_graphics3d PRIVATE G3D_DEBUG_NOGUI NDEBUG _LIB)
+  target_compile_features(openrbx_quest_graphics3d PUBLIC cxx_std_23)
+  set_target_properties(openrbx_quest_graphics3d PROPERTIES C_STANDARD 99 POSITION_INDEPENDENT_CODE ON)
+
+  add_library(openrbx_engine_core STATIC
+    $<TARGET_OBJECTS:app>
+    $<TARGET_OBJECTS:network>
+    $<TARGET_OBJECTS:lua>
+    $<TARGET_OBJECTS:appdraw>
+  )
+  target_include_directories(openrbx_engine_core PUBLIC
+    ${OPENRBX_ENGINE_INCLUDE_DIRS}
+    ${OPENRBX_3RDPARTY_INCLUDE_DIRS}
+  )
+  target_compile_features(openrbx_engine_core PUBLIC cxx_std_23)
+  target_link_libraries(openrbx_engine_core PUBLIC
+    "${OPENRBX_QUEST_OPENSSL_CRYPTO_LIBRARY}"
+    openrbx_quest_graphics3d
+    OpenAL::OpenAL
+    openrbx_quest_openmpt
+    openrbx_quest_stb_vorbis
+    CURL::libcurl
+  )
+  return()
+endif()
 
 add_engine_library(renderlib
   SOURCES ${OPENRBX_RENDERLIB_SOURCES}

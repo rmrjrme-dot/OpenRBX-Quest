@@ -30,6 +30,8 @@ UserInputBase::UserInputBase() : currentCursor(nullptr)
 {
 }
 
+UserInputBase::~UserInputBase() = default;
+
 G3D::ReferenceCountedPointer<TextureProxyBase> UserInputBase::getGameCursor(Adorn* adorn)
 {
 	return currentCursor;

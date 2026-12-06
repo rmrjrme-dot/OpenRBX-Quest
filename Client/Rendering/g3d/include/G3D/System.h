@@ -18,6 +18,7 @@
 #include "G3D/g3dmath.h"
 #include "G3D/G3DGameUnits.h"
 #include "G3D/BinaryFormat.h"
+#include <chrono>
 #include <string>
 
 #ifdef G3D_OSX
@@ -327,6 +328,11 @@ private:
 #elif (defined(G3D_LINUX) || defined(G3D_MINGW32))
 
     inline uint64 System::getCycleCount() {
+#   if defined(__aarch64__) || defined(__arm__)
+        return static_cast<uint64>(
+            std::chrono::steady_clock::now().time_since_epoch().count()
+        );
+#   else
         uint32 timehi, timelo;
 
         __asm__ __volatile__ (
@@ -336,6 +342,7 @@ private:
             : );
 
         return ((uint64)timehi << 32) + (uint64)timelo;
+#   endif
     }
 
 #elif defined(G3D_OSX)

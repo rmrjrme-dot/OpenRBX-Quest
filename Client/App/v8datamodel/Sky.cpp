@@ -1,5 +1,6 @@
 #include "v8datamodel/Sky.h"
 
+#ifndef OPENRBX_BUILD_QUEST_ENGINE
 #include "util/ContentProvider.h"
 #include "util/standardout.h"
 
@@ -7,11 +8,13 @@
 #include <GLG3D/Sky.h>
 #include <filesystem>
 #include <stdexcept>
+#endif
 
 namespace RBX {
 
 char sSky[] = "Sky";
 
+#ifndef OPENRBX_BUILD_QUEST_ENGINE
 static std::string testImage(const std::string& filename, G3D::GImage& reference)
 {
 	G3D::GImage image;
@@ -34,6 +37,7 @@ static std::string skyFolder()
 {
 	return ContentProvider::singleton().getAssetFile("Sky") + (char) std::filesystem::path::preferred_separator;
 }
+#endif
 
 using namespace Reflection;
 
@@ -53,6 +57,7 @@ BoundProp<bool, 1> Sky::prop_CelestialBodiesShown("CelestialBodiesShown", "Appea
 
 BoundProp<int, 1> Sky::prop_StarCount("StarCount", "Appearance", &Sky::numStars);
 
+#ifndef OPENRBX_BUILD_QUEST_ENGINE
 G3D::SkyRef Sky::getG3DSky(Sky* sky)
 {
 	if (sky) {
@@ -89,6 +94,7 @@ G3D::SkyRef Sky::getG3DSky(Sky* sky)
 
 	return G3D::Sky::fromFile(nullptr, skyFolder(), "null_plainsky512_*.jpg");
 }
+#endif
 
 Sky::Sky() : drawCelestialBodies(true), numStars(3000)
 {

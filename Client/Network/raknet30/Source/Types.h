@@ -88,7 +88,8 @@
 
 # define HOST_ENDIAN_IS_BIG
 
-#elif defined(__i386__) || defined(i386) || defined(intel) || defined(_M_IX86) || \
+#elif defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ || \
+	defined(__i386__) || defined(i386) || defined(intel) || defined(_M_IX86) || \
 	defined(__amd64) || defined(__amd64__) || defined(_M_X64) || \
 	defined(__alpha__) || defined(__alpha) || defined(__ia64) || defined(__ia64__) || \
 	defined(_M_ALPHA) || defined(ns32000) || defined(__ns32000__) || defined(sequent) || \
@@ -124,7 +125,8 @@ namespace cat
 
 # define BIG_ENDIAN
 
-#elif defined(__i386__) || defined(i386) || defined(intel) || defined(_M_IX86) || \
+#elif defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__ || \
+	defined(__i386__) || defined(i386) || defined(intel) || defined(_M_IX86) || \
 	defined(__amd64) || defined(__amd64__) || defined(_M_X64) || \
 	defined(__alpha__) || defined(__alpha) || defined(__ia64) || defined(__ia64__) || \
 	defined(_M_ALPHA) || defined(ns32000) || defined(__ns32000__) || defined(sequent) || \

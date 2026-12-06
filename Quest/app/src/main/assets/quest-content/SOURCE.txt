@@ -1,0 +1,20 @@
+Quest runtime content
+
+Source repository: https://github.com/MaximumADHD/Roblox-2007-Client
+Revision: a2bbf101b38a58cfe1fb1c6f6f2c8b8e062f3e07
+
+Included runtime assets:
+- fonts/character.rbxm and humanoid*.rbxm: character rig and Humanoid scripts
+- maps/world-headquarters.rbxlx: ROBLOX World Headquarters place from
+  https://github.com/Roblox/Old-Open-Source-Levels/blob/master/ROBLOX/Miscellaneous/ROBLOX%20World%20Headquarters.rbxl
+  converted from binary RBXL to XML RBXLX with github.com/robloxapi/rbxfile v0.6.5
+- sky/: six 256x256 skybox faces
+- textures/SurfacesStrip.png: 64x256 surfaces atlas; the renderer crops its
+  64x64 studs band
+- textures/face.png: classic character face decal rendered on the rig's Head
+- sounds/collide.wav and sounds/button.wav (bundled as jump.wav)
+- sounds/walk.wav: bfsl-minifigfoots1.mp3 converted to mono 16-bit PCM WAV
+  at 22050 Hz for native Android audio playback
+
+The source repository had no license file at this revision. The requester
+confirmed they have rights to use the selected assets in this project.

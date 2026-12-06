@@ -17,12 +17,16 @@ OpenRBX is a source port of Roblox as it was released in December 2007. It is bu
 
 ### Compiling from source
 
-The client and the RBXGS web service build for Windows and Linux. Other platforms including macOS are planned.
+The desktop client and RBXGS web service build for Windows and Linux. An
+experimental Gradle-based Meta Quest target is in progress. It runs the engine
+DataModel and physics and renders Workspace parts through an OpenXR/GLES
+backend; it is not yet at desktop-client feature parity.
 
 | Platform | Toolchain | Notes |
 |----------|-----------|-------|
 | Windows (x64) | Visual Studio 2022 or later | Builds the client and the RBXGS web service. |
 | Linux (x64) | GCC 14 or later | Builds the client and the RBXGS web service. |
+| Meta Quest (arm64) | Gradle, Android SDK and NDK | Experimental DataModel-backed OpenXR/GLES port; see [Quest port](Quest/README.md). |
 
 #### Prerequisites (Windows)
 

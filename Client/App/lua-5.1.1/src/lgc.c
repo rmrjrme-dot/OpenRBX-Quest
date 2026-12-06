@@ -157,6 +157,7 @@ size_t luaC_separateudata (lua_State *L, int all) {
 
 static int traversetable (global_State *g, Table *h) {
   int i;
+  size_t j;
   int weakkey = 0;
   int weakvalue = 0;
   const TValue *mode;
@@ -164,8 +165,12 @@ static int traversetable (global_State *g, Table *h) {
     markobject(g, h->metatable);
   mode = gfasttm(g, h->metatable, TM_MODE);
   if (mode && ttisstring(mode)) {  /* is there a weak mode? */
-    weakkey = (strchr(svalue(mode), 'k') != NULL);
-    weakvalue = (strchr(svalue(mode), 'v') != NULL);
+    const char *modeString = svalue(mode);
+    size_t modeLength = tsvalue(mode)->len;
+    for (j = 0; j < modeLength && modeString[j] != '\0'; ++j) {
+      weakkey |= modeString[j] == 'k';
+      weakvalue |= modeString[j] == 'v';
+    }
     if (weakkey || weakvalue) {  /* is really weak? */
       h->marked &= ~(KEYWEAK | VALUEWEAK);  /* clear bits */
       h->marked |= cast_byte((weakkey << KEYWEAKBIT) |

@@ -11,6 +11,9 @@
 
 #include "G3D/platform.h"
 #include "G3D/g3dmath.h"
+#if defined(__ANDROID__)
+#include <atomic>
+#endif
 
 namespace G3D {
 
@@ -24,7 +27,9 @@ namespace G3D {
  */
 class AtomicInt32 {
 private:
-#   if defined(G3D_WIN32) 
+#   if defined(__ANDROID__)
+    std::atomic<int32>      _value;
+#   elif defined(G3D_WIN32)
 #   if (_MSC_VER <= 1200 || defined(G3D_MINGW32))
         // On VC6 the type of the argument is non-volatile
 #       define VCAST (long*)
@@ -51,7 +56,11 @@ public:
 
     /** Atomic set */
     inline AtomicInt32(const AtomicInt32& x) {
+#       if defined(__ANDROID__)
+        _value.store(x._value.load());
+#       else
         _value = x._value;
+#       endif
     }
 
     /** Atomic set */
@@ -62,17 +71,27 @@ public:
 
     /** Atomic set */
     inline const void operator=(const AtomicInt32& x) {
+#       if defined(__ANDROID__)
+        _value.store(x._value.load());
+#       else
         _value = x._value;
+#       endif
     }
 
     /** Returns the current value */
     inline const int32 value() const {
+#       if defined(__ANDROID__)
+        return _value.load();
+#       else
         return _value;
+#       endif
     }
 
     /** Returns the old value, before the add. */
     inline int32 add(const int32 x) {
-#       if defined(G3D_WIN32)
+#       if defined(__ANDROID__)
+            return _value.fetch_add(x);
+#       elif defined(G3D_WIN32)
 
             return InterlockedExchangeAdd(VCAST &_value, x);
 
@@ -111,7 +130,9 @@ public:
     }
 
     inline void increment() {
-#       if defined(G3D_WIN32)
+#       if defined(__ANDROID__)
+            _value.fetch_add(1);
+#       elif defined(G3D_WIN32)
             // Note: returns the newly incremented value
             InterlockedIncrement(VCAST &_value);
 #       elif defined(G3D_LINUX)
@@ -123,7 +144,9 @@ public:
 
     /** Returns zero if the result is zero after decrement, non-zero otherwise.*/
     inline uint32 decrement() {
-#       if defined(G3D_WIN32)
+#       if defined(__ANDROID__)
+            return _value.fetch_sub(1) != 1;
+#       elif defined(G3D_WIN32)
             // Note: returns the newly decremented value
             return InterlockedDecrement(VCAST &_value) != 0;
 #       elif defined(G3D_LINUX)
@@ -153,7 +176,11 @@ public:
 
      */ 
     inline int32 compareAndSet(const int32 comperand, const int32 exchange) {
-#       if defined(G3D_WIN32)
+#       if defined(__ANDROID__)
+            int32 previous = comperand;
+            _value.compare_exchange_strong(previous, exchange);
+            return previous;
+#       elif defined(G3D_WIN32)
 #          if defined(G3D_MINGW32)
                 return (int32)InterlockedCompareExchange(VCAST &_value, exchange, comperand);
 #          elif (_MSC_VER <= 1200)

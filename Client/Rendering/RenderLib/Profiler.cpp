@@ -1,6 +1,8 @@
 #include "renderlib/Profiler.h"
 
+#ifndef OPENRBX_BUILD_QUEST_ENGINE
 #include <GLG3D/GLCaps.h>
+#endif
 #include <string>
 
 #ifdef _WIN32
@@ -17,7 +19,9 @@
 
 namespace RBX::Render {
 
+#ifndef OPENRBX_BUILD_QUEST_ENGINE
 static float getShaderModel();
+#endif
 static int getVideoMemory();
 static int getCPUSpeed();
 static std::string getCPUMake();
@@ -26,6 +30,7 @@ static int getRam();
 
 bool SpecData::glLoaded;
 
+#ifndef OPENRBX_BUILD_QUEST_ENGINE
 static float getShaderModel()
 {
 	if ((G3D::GLCaps::supports_GL_ARB_fragment_shader() && G3D::GLCaps::supports_GL_ARB_vertex_shader()) ||
@@ -47,6 +52,7 @@ static float getShaderModel()
 
 	return 1.0f;
 }
+#endif
 
 #ifdef _WIN32
 
@@ -230,9 +236,14 @@ static int getRam()
 #endif
 
 SpecData::SpecData()
+#ifdef OPENRBX_BUILD_QUEST_ENGINE
+	: shaderModel(0.0f), videoMemory(getVideoMemory()), CPUSpeed(getCPUSpeed()), glVendor("?"), gfxcard("?"),
+	  cpu(getCPUMake()), ram(getRam()), resolution(getMaxRes())
+#else
 	: shaderModel(glLoaded ? getShaderModel() : 0.0f), videoMemory(getVideoMemory()), CPUSpeed(getCPUSpeed()),
 	  glVendor(glLoaded ? G3D::GLCaps::vendor() : "?"), gfxcard(glLoaded ? G3D::GLCaps::renderer() : "?"),
 	  cpu(getCPUMake()), ram(getRam()), resolution(getMaxRes())
+#endif
 {
 }
 

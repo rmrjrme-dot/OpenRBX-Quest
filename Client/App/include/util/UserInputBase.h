@@ -24,6 +24,7 @@ public:
 	};
 
 	UserInputBase();
+	virtual ~UserInputBase();
 	void init(Adorn*);
 
 protected:

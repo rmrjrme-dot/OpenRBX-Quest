@@ -107,6 +107,7 @@ public:
 
 	void setJump(bool value);
 	bool getJump() const { return jump; }
+	bool isJumping() const { return currentState && currentState->getName() == "Jumping"; }
 
 	void setSit(bool value);
 	bool getSit() const { return sit; }

@@ -5,7 +5,9 @@
 #include "util/TextureId.h"
 #include "v8tree/Instance.h"
 
+#ifndef OPENRBX_BUILD_QUEST_ENGINE
 #include <GLG3D/Sky.h>
+#endif
 
 namespace RBX {
 
@@ -25,7 +27,9 @@ public:
 
 	Sky();
 
+#ifndef OPENRBX_BUILD_QUEST_ENGINE
 	static G3D::SkyRef getG3DSky(Sky* sky);
+#endif
 
 	TextureId skyUp;
 	TextureId skyLf;
